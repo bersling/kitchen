@@ -124,6 +124,14 @@ tbody th { font-weight: 650; }
 .codes.nr tbody th { width: 3.6rem; }
 .syms td:first-child { width: 4.6rem; }
 .syms b { display: block; font-weight: 650; }
+.parts h3 { font-family: var(--hand); font-weight: 400; font-size: 1.05rem; line-height: 1.2; color: var(--ink-2); margin: 1.6rem 0 .5rem; }
+.minor { max-width: 34rem; font-size: .85rem; line-height: 1.35; color: var(--ink-2); }
+.minor td { padding-top: .25rem; padding-bottom: .25rem; border: 0; }
+.minor thead th { font-size: .8rem; padding-bottom: .2rem; border: 0; }
+.minor td:nth-child(2) { width: 8rem; }
+.minor .sym.mw { width: 1.6rem; margin-left: .5rem; }
+.minor .sym path { stroke: var(--ink-2); }
+.minor .sym path.solid { fill: var(--ink-2); }
 small { font-size: .9em; color: var(--ink-2); }
 .codes tbody th { font-family: var(--hand); font-weight: 400; color: var(--orange-text); width: clamp(5.6rem, 18vw, 10rem); }
 
@@ -154,6 +162,8 @@ small { font-size: .9em; color: var(--ink-2); }
 }
 @media (max-width: 480px) {
   table { font-size: .95rem; }
+  table.minor { font-size: .85rem; }
+  .minor td:nth-child(2) { width: 6.6rem; }
   th, td { padding-right: .6rem; }
   tbody th, tbody td { hyphens: auto; hyphenate-limit-chars: 11 5 4; }
   .opt { display: none; }
