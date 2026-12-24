@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Builds the site into public/. Standard library only: python3 build.py"""
+import hashlib
 import html
 import re
 import shutil
@@ -20,7 +21,7 @@ BASE = """<!DOCTYPE html>
 <title>{title}</title>
 <meta name="description" content="{desc}">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v={css}">
 </head>
 <body>
 <a class="skip" href="#inhalt">Zum Inhalt</a>
@@ -28,6 +29,10 @@ BASE = """<!DOCTYPE html>
 </body>
 </html>
 """
+
+
+# a new stylesheet gets a new address, so no browser mixes an old one with a new page
+CSS = hashlib.sha1((ROOT / "static" / "style.css").read_bytes()).hexdigest()[:8]
 
 
 def load(slug):
@@ -68,7 +73,7 @@ def guide(page, pages):
 <div class="actions wrap">{pdfs}</div>
 </main>
 {footer()}"""
-    return BASE.format(title=f'{page["name"]} kurz & knackig'.replace("&", "&amp;"), desc=html.escape(page.get("lede") or page["desc"]), body=body)
+    return BASE.format(css=CSS, title=f'{page["name"]} kurz & knackig'.replace("&", "&amp;"), desc=html.escape(page.get("lede") or page["desc"]), body=body)
 
 
 def index(pages):
@@ -81,7 +86,7 @@ def index(pages):
 <ul class="picker">{items}</ul>
 </main>
 {footer()}"""
-    return BASE.format(title="Küche: Anleitungen kurz &amp; knackig", body=body,
+    return BASE.format(css=CSS, title="Küche: Anleitungen kurz &amp; knackig", body=body,
                        desc="Kurze Anleitungen für Mikrowelle, Geschirrspüler, Backofen und Kochfeld von Electrolux.")
 
 
