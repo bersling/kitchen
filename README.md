@@ -1,5 +1,7 @@
 # Küche, kurz & knackig
 
+https://bersling.github.io/kitchen/
+
 Kurze Anleitungen für vier Küchengeräte von Electrolux: Mikrowelle EB4L90SP, Geschirrspüler GA60KV,
 Backofen EB6L50DSP und Kochfeld GK58IO mit Schaltkasten ESSL4ISP.
 
@@ -19,7 +21,7 @@ Braucht nur Python 3. Die Seite lädt nichts von fremden Servern.
 - `draw.py`: die Zeichnungen (SVG).
 - `build.py`: setzt alles zusammen.
 - `static/`: Stylesheet und Schriften.
-- `.gitlab-ci.yml`: baut und veröffentlicht mit GitLab Pages.
+- `publish.sh`: baut und veröffentlicht auf GitHub Pages (Branch `gh-pages`).
 
 ## Quellen
 
