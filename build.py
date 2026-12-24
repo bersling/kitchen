@@ -10,7 +10,7 @@ import draw
 ROOT = Path(__file__).parent
 OUT = ROOT / "public"
 ORDER = ["mikrowelle", "geschirrspueler", "backofen", "kochfeld"]
-FIGURES = {"watt": draw.fig_watt, "level": draw.fig_level, "knobs": draw.fig_knobs, "filter": draw.fig_filter}
+FIGURES = {"level": draw.fig_level, "knobs": draw.fig_knobs, "filter": draw.fig_filter}
 
 BASE = """<!DOCTYPE html>
 <html lang="de-CH">
@@ -38,7 +38,8 @@ def load(slug):
         name = m.group(1)
         return draw.sym(name[4:]) if name.startswith("sym:") else FIGURES[name]()
 
-    return page | {"slug": slug, "steps": steps, "parts": re.sub(r"\{\{([\w:]+)\}\}", fill, parts)}
+    steps, parts = (re.sub(r"\{\{([\w:-]+)\}\}", fill, s) for s in (steps, parts))
+    return page | {"slug": slug, "steps": steps, "parts": parts}
 
 
 def footer(extra=""):
@@ -58,7 +59,7 @@ def guide(page, pages):
 <header class="guide-head wrap">
 <div><h1 class="display">{page["name"]}</h1>
 <p class="model">{page["model"]}</p>
-<p>{page["lede"]}</p></div>
+{f'<p>{page["lede"]}</p>' if "lede" in page else ""}</div>
 {draw.DEVICES[page["slug"]]().svg(320, 250)}
 </header>
 <div class="panel">{draw.rule(3)}<div class="wrap"><h2>So geht's</h2>
@@ -67,7 +68,7 @@ def guide(page, pages):
 <div class="actions wrap">{pdfs}</div>
 </main>
 {footer()}"""
-    return BASE.format(title=f'{page["name"]} kurz & knackig'.replace("&", "&amp;"), desc=html.escape(page["lede"]), body=body)
+    return BASE.format(title=f'{page["name"]} kurz & knackig'.replace("&", "&amp;"), desc=html.escape(page.get("lede") or page["desc"]), body=body)
 
 
 def index(pages):

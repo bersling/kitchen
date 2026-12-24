@@ -17,7 +17,7 @@ Braucht nur Python 3. Die Seite lädt nichts von fremden Servern.
 ## Aufbau
 
 - `pages/*.html`: die Texte, eine Datei pro Gerät. Oben Name, Modell, PDF-Link und Einleitung, dann nach `===`
-  der Kurzablauf, dann nach `===` die Abschnitte. `{{watt}}`, `{{sym:salz}}` usw. setzen eine Zeichnung ein.
+  der Kurzablauf, dann nach `===` die Abschnitte. `{{level}}`, `{{sym:salz}}` usw. setzen eine Zeichnung ein.
 - `draw.py`: die Zeichnungen (SVG).
 - `build.py`: setzt alles zusammen.
 - `static/`: Stylesheet und Schriften.

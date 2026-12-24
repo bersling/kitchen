@@ -81,6 +81,16 @@ class Ink:
         self.line((cx + r * .25 * math.cos(a), cy + r * .25 * math.sin(a)),
                   (cx + r * .85 * math.cos(a), cy + r * .85 * math.sin(a)), cls=cls, amp=.3)
 
+    def solid(self, *pts):
+        """Filled shape, for the small black parts of a symbol."""
+        self.out.append('<path class="solid" d="M' + " L".join(f"{x:.1f} {y:.1f}" for x, y in pts) + ' Z"/>')
+
+    def dot(self, cx, cy, rx, ry=None, tilt=0):
+        ry, t = rx if ry is None else ry, math.radians(tilt)
+        self.solid(*((cx + rx * math.cos(a) * math.cos(t) - ry * math.sin(a) * math.sin(t),
+                      cy + rx * math.cos(a) * math.sin(t) + ry * math.sin(a) * math.cos(t))
+                     for a in (i * math.pi / 10 for i in range(20))))
+
     def text(self, x, y, s, cls="", size=18, anchor="middle"):
         self.out.append(f'<text class="{cls}" x="{x}" y="{y}" font-size="{size}" text-anchor="{anchor}">{s}</text>')
 
@@ -200,24 +210,6 @@ DEVICES = {"mikrowelle": mikrowelle, "geschirrspueler": geschirrspueler, "backof
 
 # ------------------------------------------------------------------ figures inside the guides
 
-def fig_watt():
-    """Power ladder of the microwave."""
-    k = Ink(11)
-    rows = [("100 bis 200 W", 200, "auftauen, Schokolade und Butter schmelzen"), ("300 bis 400 W", 400, "Heikles, Babynahrung"),
-            ("500 bis 700 W", 700, "Teller, Gemüse, Eintopf, Fertiggerichte"), ("800 W", 800, "Reis, Popcorn"),
-            ("900 bis 1000 W", 1000, "Getränke und Suppe")]
-    for i, (w, v, what) in enumerate(rows):
-        y = 20 + i * 80
-        k.text(2, y, w, size=20, anchor="start")
-        x1 = 4 + 352 * v / 1000
-        cls = "orange fat" if v >= 700 else "blue fat"
-        k.line((4, y + 13), (x1, y + 13), cls=cls, amp=1.0)
-        k.line((4, y + 18), (x1 - 5, y + 18), cls=cls, amp=1.4)
-        k.text(2, y + 37, what, size=17, anchor="start", cls="soft")
-    return k.svg(362, 386, "Leistung: 100 bis 200 Watt zum Auftauen und Schmelzen, 300 bis 400 für Heikles, 500 bis 700 für Teller "
-                 "und Gemüse, 800 für Reis und Popcorn, 900 bis 1000 für Getränke und Suppe", "figure")
-
-
 def fig_level():
     """Rack levels of the oven, counted from the bottom."""
     k = Ink(12)
@@ -274,6 +266,8 @@ def fig_filter():
 # ------------------------------------------------------------------ small display symbols (40 x 40)
 
 def sym(name):
+    if name in MW:
+        return mw_sym(name)
     k = Ink(30 + sum(map(ord, name)))
     if name in ("trocknen", "nichttrocknen"):
         for x in (12, 20, 28):
@@ -297,3 +291,119 @@ def sym(name):
         for i in range(3):
             k.line((10 + i * 8, 10 - i), (14 + i * 8, 32 - i * 5), cls="blue", amp=.4)
     return k.svg(40, 40, cls="sym")
+
+
+# ------------------------------------------------------------------ symbols of the microwave (48 x 48)
+
+MW = {"grill": "Quadrat mit drei Dreiecken oben", "auftauen": "Schneeflocke mit Tropfen", "aufwaermen": "dampfender Teller",
+      "fluessigkeiten": "dampfende Tasse", "schmelzen": "Butter, die schmilzt", "popcorn": "Popcornbecher",
+      "mikrowelle": "Quadrat mit drei Wellen", "grill-hoch": "Quadrat mit drei Dreiecken und Wellen",
+      "grill-niedrig": "Quadrat mit einem Dreieck und Wellen", "menu": "drei Striche", "uhr": "Uhr mit einem Zeiger",
+      "schloss": "Schloss", "lampe": "Lampe", "besteck": "Löffel und Gabel gekreuzt", "zahnrad": "Zahnrad",
+      "wellen": "drei Wellen", "glocke": "Glocke", "glocke-stop": "Glocke mit STOP", "startzeit": "Uhr mit Pfeil",
+      "stoppuhr": "Stoppuhr", "balken": "Balken"}
+
+
+def mw_sym(name):
+    k = Ink(400 + list(MW).index(name))
+
+    def line(*pts, cls="ink"):
+        k.line(*pts, cls=cls, amp=.25, step=5)
+
+    def waves(ys, x=14, length=20, size=1.6):
+        for y in ys:
+            k.wave(x, y, length, cls="ink", vertical=False, size=size, turns=1)
+
+    def steam(xs, y=19, h=13):
+        for x in xs:
+            k.wave(x, y, h, cls="ink", size=1.7, turns=1)
+
+    if name in ("grill", "mikrowelle", "grill-hoch", "grill-niedrig"):
+        k.rect(6, 6, 42, 42, over=1)
+        for x in {"mikrowelle": (), "grill-niedrig": (24,)}.get(name, (15, 24, 33)):
+            k.solid((x - 4, 11), (x + 4, 11), (x, 16))
+        waves({"grill": (), "mikrowelle": (17, 24, 31)}.get(name, (22.5, 29, 35.5)))
+    elif name == "auftauen":
+        line((5, 27), (43, 27))
+        for m in (1, -1):
+            x = lambda d: 24 + m * d
+            line((24, 27), (x(10), 8))
+            line((x(6.3), 15), (x(6), 7))
+            line((x(6.3), 15), (x(14), 13))
+            line((x(13), 27), (x(18), 21))
+            line((x(13), 27), (x(18), 33))
+        for x in (14, 24, 34):
+            k.solid((x, 33), (x + 3, 39), (x + 2, 42), (x, 43), (x - 2, 42), (x - 3, 39))
+    elif name == "aufwaermen":
+        steam((17, 24, 31))
+        line((3, 32), (9, 32), (13, 41), (35, 41), (39, 32), (45, 32))
+        k.arc(20, 32, 9, 7, 185, 355)
+        k.arc(33, 32, 6, 5, 200, 355)
+    elif name == "fluessigkeiten":
+        steam((14, 21, 28))
+        line((9, 25), (10, 42), (31, 42), (32, 25), (9, 25))
+        line((32, 29), (41, 29), (40, 37), (32, 37))
+    elif name == "schmelzen":
+        line((12, 17), (32, 9), (44, 13), (44, 23), (25, 33), (25, 22), (12, 17), (12, 27))
+        line((25, 22), (44, 13))
+        k.arc(16, 33, 12, 7, 250, 20)
+    elif name == "popcorn":
+        line((11, 24), (15, 43), (33, 43), (37, 24), (11, 24))
+        for x, y in ((14, 19), (22, 18), (30, 18), (35, 20), (18, 12), (27, 11), (23, 6)):
+            k.oval(x, y, 4.2, 3.8, cls="ink thin")
+    elif name == "menu":
+        for y in (12, 24, 36):
+            line((6, y), (42, y))
+    elif name == "uhr":
+        k.arc(24, 25, 18, 18, 270, 585)
+        line((24, 7), (24, 14))
+        line((24, 25), (14, 14))
+    elif name == "schloss":
+        k.rect(9, 21, 39, 42, over=1)
+        line((14, 21), (14, 7), (34, 7), (34, 21))
+        k.dot(24, 29, 3)
+        line((24, 29), (24, 36))
+    elif name == "lampe":
+        k.solid((19, 4), (29, 4), (29, 14), (19, 14))
+        k.oval(24, 23, 9)
+        for a in (0, 45, 90, 135, 180):
+            c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
+            line((24 + 14 * c, 23 + 14 * s), (24 + 20 * c, 23 + 20 * s))
+    elif name == "besteck":
+        k.dot(12, 13, 8, 5.5, 45)
+        line((15, 16), (41, 42))
+        line((7, 42), (32, 17))
+        line((28, 12), (28, 20), (36, 20))
+        line((28, 12), (35, 5))
+        line((32, 16), (39, 9))
+        line((36, 20), (43, 13))
+    elif name == "zahnrad":
+        pts = []
+        for i in range(8):
+            for da, r in ((-13, 14.5), (-9, 20), (9, 20), (13, 14.5)):
+                a = math.radians(i * 45 + da)
+                pts.append((24 + r * math.cos(a), 24 + r * math.sin(a)))
+        line(*pts, pts[0])
+        k.oval(24, 24, 7)
+    elif name == "wellen":
+        waves((14, 24, 34), x=5, length=38, size=3)
+    elif name in ("glocke", "glocke-stop"):
+        up = 6 if name == "glocke-stop" else 0
+        line((7, 37 - up), (13, 16 - up * .5), (18, 8 - up * .5), (24, 6 - up * .5), (30, 8 - up * .5), (35, 16 - up * .5), (41, 37 - up), (7, 37 - up))
+        k.solid((18, 38 - up), (30, 38 - up), (28, 42 - up), (24, 44 - up), (20, 42 - up))
+        if up:
+            k.text(24, 50, "STOP", size=12)
+    elif name == "startzeit":
+        k.arc(23, 25, 18, 18, 10, 330)
+        line((23, 12), (23, 25), (13, 25))
+        line((33, 17), (40, 18), (43, 11))
+    elif name == "stoppuhr":
+        k.oval(24, 27, 16)
+        line((19, 5), (29, 5))
+        line((24, 5), (24, 11))
+        line((36, 10), (40, 14))
+        line((24, 18), (24, 28))
+    elif name == "balken":
+        k.line((4, 24), (44, 24), cls="ink fat", amp=.5)
+        k.line((4, 27), (44, 27), cls="ink fat", amp=.5)
+    return k.svg(48, 52 if name == "glocke-stop" else 48, MW[name], "sym mw")
