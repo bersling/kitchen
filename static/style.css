@@ -118,6 +118,9 @@ tbody th { font-weight: 650; }
 .symcol { width: 3.4rem; }
 .syms { max-width: 44rem; }
 .syms td { vertical-align: middle; }
+.syms.funcs { max-width: none; }
+.funcs td:nth-child(2) { width: 32%; }
+.funcs td:nth-child(3) { width: 8.5rem; }
 .codes.nr tbody th { width: 3.6rem; }
 .syms td:first-child { width: 4.6rem; }
 .syms b { display: block; font-weight: 650; }
@@ -135,6 +138,19 @@ small { font-size: .9em; color: var(--ink-2); }
   .guide-head { grid-template-columns: minmax(0, 1fr); }
   .guide-head h1 { font-size: min(10.8vw, 4.3rem); }
   .guide-head .drawing { max-width: 15rem; }
+}
+@media (max-width: 760px) {
+  .funcs thead { display: none; }
+  .funcs, .funcs tbody { display: block; }
+  .funcs tr { display: grid; grid-template-columns: 3.9rem minmax(0, 1fr); padding: .8rem 0; border-bottom: 1.5px dashed rgba(17, 17, 17, .3); }
+  .funcs tr:last-child { border-bottom: 0; }
+  .funcs td, .funcs td:first-child, .funcs td:nth-child(2), .funcs td:nth-child(3) { width: auto; padding: 0; border: 0; }
+  .funcs td:first-child { grid-row: 1 / span 3; }
+  .funcs td:nth-child(n+2) { grid-column: 2; }
+  .funcs .num:not(:empty)::after { content: " W"; }
+  .funcs .num.none::after { content: " Mikrowellen"; }
+  .funcs .num { font-family: var(--hand); color: var(--blue); }
+  .funcs td:last-child { margin-top: .2rem; }
 }
 @media (max-width: 480px) {
   table { font-size: .95rem; }
